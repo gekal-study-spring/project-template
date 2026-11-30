@@ -1,1 +1,1 @@
-FROM postgres:18.6-bookworm
+FROM postgres:19.0-bookworm
