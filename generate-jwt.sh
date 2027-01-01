@@ -13,7 +13,7 @@ b64enc() { openssl base64 -e -A | tr '+/' '-_' | tr -d '='; }
 # エンコードして署名を作成し、JWTを出力
 H=$(echo -n "$HEADER" | b64enc)
 P=$(echo -n "$PAYLOAD" | b64enc)
-S=$(echo -n "$H.$P" | openssl dgst -sha256 -binary -sign ./app/src/main/resources/jwt/private-key.pem | b64enc)
+S=$(echo -n "$H.$P" | openssl dgst -sha256 -binary -sign ./local/jwt/private-key.pem | b64enc)
 
 export TEST_JWT="$H.$P.$S"
 

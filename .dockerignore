@@ -35,6 +35,9 @@ database/Dockerfile
 */test/
 */integrationTest/
 
+# ローカル専用の鍵（イメージに含めない）
+local/
+
 # その他の不要なファイル
 README.md
 LICENSE

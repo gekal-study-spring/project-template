@@ -113,7 +113,7 @@ model NotFoundError {
 interface Users {
   @get
   @summary("ユーザー取得")
-  @doc("IDを指定してユーザーを取得します")
+  @doc("IDを指定してユーザーを取得します (スコープ: users::read)")
   getUserById(@path id: string): User | NotFoundError;
 
   @get

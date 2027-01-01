@@ -59,3 +59,8 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+// ローカル起動では開発用のJWT公開鍵を使う（SPRING_PROFILES_ACTIVE で上書き可能）
+tasks.named('bootRun') {
+    systemProperty 'spring.profiles.active', System.getenv('SPRING_PROFILES_ACTIVE') ?: 'local'
+}

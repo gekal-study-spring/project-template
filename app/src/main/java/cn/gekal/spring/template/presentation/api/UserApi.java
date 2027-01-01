@@ -27,6 +27,7 @@ public class UserApi {
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize("hasAuthority('" + UserScope.Values.READ + "')")
   public ResponseEntity<UserResponse> getUserById(@PathVariable UUID id) {
 
     UserResponse userResponse =
