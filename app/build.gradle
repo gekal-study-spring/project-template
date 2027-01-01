@@ -54,6 +54,12 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation libs.mybatis.spring.boot.starter.test
+
+    // 実DBを使うリポジトリテスト（Flyway は migration モジュールと同じバージョンを使う）
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation libs.flyway.core
+    testRuntimeOnly libs.flyway.database.postgresql
 }
 
 tasks.named('test') {
