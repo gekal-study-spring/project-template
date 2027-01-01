@@ -51,7 +51,7 @@
 │   │       ├── domain/           # ドメイン層（Model, Repository Interface, Domain Service）
 │   │       ├── infrastructure/   # インフラストラクチャ層（Repository Implementation, Config）
 │   │       └── presentation/     # プレゼンテーション層（API Controller, Request/Response）
-│   └── src/main/resources/       # 設定、MyBatis Mapper、JWT公開鍵
+│   └── src/main/resources/       # 設定、MyBatis Mapper、ローカル用JWT公開鍵
 ├── migration/           # データベースマイグレーションモジュール（Flyway）
 │   ├── Dockerfile       # マイグレーション用Dockerfile
 │   ├── config/flyway.toml        # Flyway設定（環境別ブロック）
@@ -59,6 +59,7 @@
 │   │   ├── schema/               # テーブル定義スクリプト (DDL)
 │   │   └── data/                 # 環境別データ・テストデータ (DML)
 ├── database/            # データベース初期化用スクリプト・Dockerfile
+├── local/jwt/           # ローカル専用のJWT秘密鍵（JAR・イメージには含めない）
 ├── compose.yaml         # Docker Compose設定
 ├── generate-jwt.sh      # テスト用JWT生成スクリプト
 ├── apis.rest            # VS Code REST Client用ファイル
@@ -90,6 +91,8 @@ Spring Securityを使用したJWTによる認可を実装しています。
 
 - **スコープ**: `users::read`, `users::create`, `users::update`, `users::delete` のスコープに基づいてAPIのアクセス制御を行っています。
 - **テスト用JWT**: `./generate-jwt.sh` を実行してトークンを取得し、`Authorization: Bearer <token>` ヘッダーで使用してください。
+- **JWT検証鍵**: リポジトリの鍵ペアは公開されているため、`local` プロファイルでのみ有効です。`docker compose` と `./gradlew app:bootRun` では自動で有効になります。IDEから起動する場合は `SPRING_PROFILES_ACTIVE=local` を指定してください。
+- **デプロイ環境**: `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI`（または `..._JWT_JWK_SET_URI` / `..._JWT_PUBLIC_KEY_LOCATION`）で検証鍵を指定してください。未指定の場合、アプリは起動に失敗します。
 
 ### データベースマイグレーション
 `migration` モジュールで一元管理しています。

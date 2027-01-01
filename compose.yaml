@@ -46,6 +46,7 @@ services:
       context: .
     environment:
       ENV: *env
+      SPRING_PROFILES_ACTIVE: local
       SPRING_DATASOURCE_URL: *db-url
       SPRING_DATASOURCE_USERNAME: *db-user
       SPRING_DATASOURCE_PASSWORD: *db-password

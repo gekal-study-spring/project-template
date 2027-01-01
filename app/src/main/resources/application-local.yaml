@@ -1,0 +1,9 @@
+# ローカル開発・テスト専用の設定。
+# 対になる秘密鍵 (local/jwt/private-key.pem) はリポジトリで公開されているため、
+# この公開鍵を信頼すると誰でもトークンを発行できる。デプロイ環境では local を有効にしないこと。
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: classpath:jwt/public-key.pem
