@@ -9,12 +9,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import cn.gekal.spring.template.application.service.UserService;
 import cn.gekal.spring.template.domain.model.UserNotFoundException;
+import cn.gekal.spring.template.domain.model.UserScope;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -85,6 +87,7 @@ class RestControllerAdviceTest {
   }
 
   @Test
+  @WithMockUser(authorities = UserScope.Values.READ)
   void testUserNotFound_shouldReturnNotFound() throws Exception {
     when(userService.getUserById(any(UUID.class)))
         .thenThrow(new UserNotFoundException("User not found"));
