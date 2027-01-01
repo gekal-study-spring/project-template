@@ -129,8 +129,10 @@ JUnit 5 を使用して各レイヤーのテストを実装しています。
 ./gradlew test
 ```
 
+Repository Testの実行にはDockerが必要です。Dockerが起動していない場合、テストは失敗します。
+
 - **Unit Test**: ドメイン層・アプリケーション層のロジック検証
-- **Repository Test**: MyBatisのSQL検証 (`@MybatisTest` を使用)
+- **Repository Test**: MyBatisのSQL検証 (`@MybatisTest` + Testcontainers)。`migration` モジュールのスキーマを適用した実際のPostgreSQLに対して実行します
 - **API Test**: `MockMvc` を使用したエンドポイント検証
 
 ## JARの脆弱性スキャン
