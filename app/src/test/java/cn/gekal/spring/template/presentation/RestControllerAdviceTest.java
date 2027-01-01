@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -101,5 +103,31 @@ class RestControllerAdviceTest {
         .andExpect(jsonPath("$.status").value(404))
         .andExpect(jsonPath("$.type").value("about:blank"))
         .andExpect(jsonPath("$.detail").value("User not found"));
+  }
+
+  @Test
+  void testMalformedJson_shouldReturnBadRequest() throws Exception {
+    mockMvc
+        .perform(post("/api/users").contentType(MediaType.APPLICATION_JSON).content("{bad"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.detail").value("Malformed request body"));
+  }
+
+  @Test
+  void testUnsupportedMethod_shouldReturnMethodNotAllowed() throws Exception {
+    mockMvc
+        .perform(patch("/api/users"))
+        .andExpect(status().isMethodNotAllowed())
+        .andExpect(header().exists(HttpHeaders.ALLOW))
+        .andExpect(jsonPath("$.status").value(405));
+  }
+
+  @Test
+  void testUnsupportedMediaType_shouldReturnUnsupportedMediaType() throws Exception {
+    mockMvc
+        .perform(post("/api/users").contentType(MediaType.TEXT_PLAIN).content("x"))
+        .andExpect(status().isUnsupportedMediaType())
+        .andExpect(jsonPath("$.status").value(415));
   }
 }

@@ -121,4 +121,11 @@ class UserDomainServiceTest {
     // Assert
     assertSame(validUser, result);
   }
+
+  @Test
+  void validateUser_withLongTopLevelDomain_shouldReturnTrue() {
+    validUser.setEmail("test@example.technology");
+
+    assertTrue(userDomainService.validateUser(validUser));
+  }
 }

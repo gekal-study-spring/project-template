@@ -104,6 +104,13 @@ model NotFoundError {
   @body body: ProblemDetail;
 }
 
+@error
+@doc("メールアドレスが既に使用されています")
+model ConflictError {
+  @statusCode statusCode: 409;
+  @body body: ProblemDetail;
+}
+
 // ---------------------------------------------------------------------------
 // Operations
 // ---------------------------------------------------------------------------
@@ -127,12 +134,12 @@ interface Users {
   createUser(@body body: UserRequest): {
     @statusCode statusCode: 201;
     @body user: User;
-  } | BadRequestError;
+  } | BadRequestError | ConflictError;
 
   @put
   @summary("ユーザー更新")
   @doc("既存のユーザー情報を更新します (スコープ: users::update)")
-  updateUser(@path id: string, @body body: UserRequest): User | BadRequestError | NotFoundError;
+  updateUser(@path id: string, @body body: UserRequest): User | BadRequestError | NotFoundError | ConflictError;
 
   @delete
   @summary("ユーザー削除")

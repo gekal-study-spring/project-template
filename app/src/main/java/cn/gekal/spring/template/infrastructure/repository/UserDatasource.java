@@ -1,11 +1,13 @@
 package cn.gekal.spring.template.infrastructure.repository;
 
+import cn.gekal.spring.template.domain.model.DuplicateEmailException;
 import cn.gekal.spring.template.domain.model.User;
 import cn.gekal.spring.template.domain.repository.UserRepository;
 import cn.gekal.spring.template.infrastructure.repository.mapper.UserMapper;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -39,10 +41,15 @@ public class UserDatasource implements UserRepository {
 
   @Override
   public User save(User user) {
-    if (userMapper.findById(user.getId()) == null) {
-      userMapper.insert(user);
-    } else {
-      userMapper.update(user);
+    try {
+      if (userMapper.findById(user.getId()) == null) {
+        userMapper.insert(user);
+      } else {
+        userMapper.update(user);
+      }
+    } catch (DuplicateKeyException ex) {
+      // 事前の重複チェックと保存の間に、同じメールアドレスが登録された場合に備える
+      throw new DuplicateEmailException("Email already exists", ex);
     }
     return user;
   }

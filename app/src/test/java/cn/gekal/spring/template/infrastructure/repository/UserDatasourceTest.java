@@ -3,6 +3,7 @@ package cn.gekal.spring.template.infrastructure.repository;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import cn.gekal.spring.template.domain.model.DuplicateEmailException;
 import cn.gekal.spring.template.domain.model.User;
 import cn.gekal.spring.template.infrastructure.repository.mapper.UserMapper;
 import java.time.LocalDateTime;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DuplicateKeyException;
 
 @ExtendWith(MockitoExtension.class)
 class UserDatasourceTest {
@@ -132,5 +134,13 @@ class UserDatasourceTest {
 
     // Assert
     verify(userMapper).deleteById(testId);
+  }
+
+  @Test
+  void save_whenUniqueConstraintIsViolated_shouldThrowDuplicateEmailException() {
+    when(userMapper.findById(testId)).thenReturn(testUser);
+    when(userMapper.update(testUser)).thenThrow(new DuplicateKeyException("users_email_key"));
+
+    assertThrows(DuplicateEmailException.class, () -> userDatasource.save(testUser));
   }
 }
