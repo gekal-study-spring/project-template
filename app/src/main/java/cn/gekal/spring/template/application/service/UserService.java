@@ -1,5 +1,7 @@
 package cn.gekal.spring.template.application.service;
 
+import cn.gekal.spring.template.domain.model.DuplicateEmailException;
+import cn.gekal.spring.template.domain.model.InvalidUserException;
 import cn.gekal.spring.template.domain.model.User;
 import cn.gekal.spring.template.domain.model.UserNotFoundException;
 import cn.gekal.spring.template.domain.repository.UserRepository;
@@ -59,11 +61,11 @@ public class UserService {
     user.setUpdatedAt(LocalDateTime.now());
 
     if (!userDomainService.validateUser(user)) {
-      throw new IllegalArgumentException("Invalid user data");
+      throw new InvalidUserException("Invalid user data");
     }
 
     if (userRepository.findByEmail(user.getEmail()).isPresent()) {
-      throw new IllegalArgumentException("Email already exists");
+      throw new DuplicateEmailException("Email already exists");
     }
 
     User enrichedUser = userDomainService.enrichUser(user);
@@ -80,7 +82,15 @@ public class UserService {
     existingUser.setUpdatedAt(LocalDateTime.now());
 
     if (!userDomainService.validateUser(existingUser)) {
-      throw new UserNotFoundException("Invalid user data");
+      throw new InvalidUserException("Invalid user data");
+    }
+
+    // 自分自身のメールアドレスは重複とみなさない
+    if (userRepository
+        .findByEmail(existingUser.getEmail())
+        .filter(found -> !found.getId().equals(id))
+        .isPresent()) {
+      throw new DuplicateEmailException("Email already exists");
     }
 
     User enrichedUser = userDomainService.enrichUser(existingUser);

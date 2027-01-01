@@ -11,6 +11,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import cn.gekal.spring.template.application.service.UserService;
+import cn.gekal.spring.template.domain.model.DuplicateEmailException;
+import cn.gekal.spring.template.domain.model.InvalidUserException;
 import cn.gekal.spring.template.domain.model.User;
 import cn.gekal.spring.template.domain.model.UserNotFoundException;
 import cn.gekal.spring.template.presentation.GlobalExceptionHandler;
@@ -230,5 +232,34 @@ class UserApiTest {
         .andExpect(jsonPath("$.detail", is("User not found")));
 
     verify(userService).deleteUser(testId);
+  }
+
+  @Test
+  void updateUser_withInvalidUser_shouldReturnBadRequest() throws Exception {
+    when(userService.updateUser(eq(testId), any(User.class)))
+        .thenThrow(new InvalidUserException("Invalid user data"));
+
+    mockMvc
+        .perform(
+            put("/api/users/{id}", testId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(userRequest)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.detail", is("Invalid user data")));
+  }
+
+  @Test
+  void updateUser_withDuplicateEmail_shouldReturnConflict() throws Exception {
+    when(userService.updateUser(eq(testId), any(User.class)))
+        .thenThrow(new DuplicateEmailException("Email already exists"));
+
+    mockMvc
+        .perform(
+            put("/api/users/{id}", testId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(userRequest)))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.status", is(409)))
+        .andExpect(jsonPath("$.detail", is("Email already exists")));
   }
 }

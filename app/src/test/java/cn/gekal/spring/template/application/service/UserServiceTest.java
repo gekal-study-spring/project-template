@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import cn.gekal.spring.template.domain.model.DuplicateEmailException;
+import cn.gekal.spring.template.domain.model.InvalidUserException;
 import cn.gekal.spring.template.domain.model.User;
 import cn.gekal.spring.template.domain.model.UserNotFoundException;
 import cn.gekal.spring.template.domain.repository.UserRepository;
@@ -133,7 +135,7 @@ class UserServiceTest {
     // Act & Assert
     Exception exception =
         assertThrows(
-            IllegalArgumentException.class,
+            InvalidUserException.class,
             () -> {
               userService.createUser(invalidUser);
             });
@@ -206,7 +208,7 @@ class UserServiceTest {
     // Act & Assert
     Exception exception =
         assertThrows(
-            UserNotFoundException.class,
+            InvalidUserException.class,
             () -> {
               userService.updateUser(testId, updateUser);
             });
@@ -248,5 +250,49 @@ class UserServiceTest {
     assertEquals("User not found", exception.getMessage());
     verify(userRepository).findById(testId);
     verify(userRepository, never()).deleteById(any(UUID.class));
+  }
+
+  @Test
+  void createUser_withDuplicateEmail_shouldThrowException() {
+    User inputUser = new User();
+    inputUser.setUsername("newuser");
+    inputUser.setEmail("test@example.com");
+
+    when(userDomainService.validateUser(any(User.class))).thenReturn(true);
+    when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(testUser));
+
+    assertThrows(DuplicateEmailException.class, () -> userService.createUser(inputUser));
+    verify(userRepository, never()).save(any(User.class));
+  }
+
+  @Test
+  void updateUser_withEmailOfAnotherUser_shouldThrowException() {
+    User updateUser = new User();
+    updateUser.setUsername("updateduser");
+    updateUser.setEmail("other@example.com");
+    User otherUser = new User();
+    otherUser.setId(UUID.randomUUID());
+
+    when(userRepository.findById(testId)).thenReturn(Optional.of(testUser));
+    when(userDomainService.validateUser(any(User.class))).thenReturn(true);
+    when(userRepository.findByEmail("other@example.com")).thenReturn(Optional.of(otherUser));
+
+    assertThrows(DuplicateEmailException.class, () -> userService.updateUser(testId, updateUser));
+    verify(userRepository, never()).save(any(User.class));
+  }
+
+  @Test
+  void updateUser_withOwnEmail_shouldNotBeTreatedAsDuplicate() {
+    User updateUser = new User();
+    updateUser.setUsername("updateduser");
+    updateUser.setEmail("test@example.com");
+
+    when(userRepository.findById(testId)).thenReturn(Optional.of(testUser));
+    when(userDomainService.validateUser(any(User.class))).thenReturn(true);
+    when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(testUser));
+    when(userDomainService.enrichUser(any(User.class))).thenReturn(testUser);
+    when(userRepository.save(any(User.class))).thenReturn(testUser);
+
+    assertEquals("updateduser", userService.updateUser(testId, updateUser).getUsername());
   }
 }
